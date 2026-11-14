@@ -5,7 +5,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { getAccentColor } from "./themeUtils";
+import { getAccentColor } from "./Themeutils.js";
 import {
   GRID,
   CELL,
@@ -22,8 +22,8 @@ import {
   SPECIAL_LIFETIME_TICKS,
   SPECIAL_SPAWN_CHANCE,
 } from "./snakeConstants";
-import { drawApple, drawPickup, drawSnake } from "./snakeDraw";
-import AttractPreview from "./AttractPreview";
+import { drawApple, drawPickup, drawSnake } from "./Snakedraw.js";
+import AttractPreview from "./Attractpreview.jsx";
 
 // ---------------------------------------------------------------------------
 // Snake Arcade — retro cabinet flow: select game -> select level -> play.
