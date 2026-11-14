@@ -21,7 +21,7 @@ import {
   SPECIAL_EVERY_TICKS,
   SPECIAL_LIFETIME_TICKS,
   SPECIAL_SPAWN_CHANCE,
-} from "./snakeConstants";
+} from "./Snakeconstants.js";
 import { drawApple, drawPickup, drawSnake } from "./Snakedraw.js";
 import AttractPreview from "./Attractpreview.jsx";
 
