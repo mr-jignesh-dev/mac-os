@@ -11,7 +11,7 @@
   {
     "id": 2,
     "image": "/project-image/image2.png",
-    "title": "minecraft",
+    "title": "Minecraft",
     "description": "A Minecraft interactive web experience featuring immersive animations, smooth GSAP transitions, and a responsive UI.",
     "tags": ["React.js","GSAP","Tailwind CSS"],
     "repoLink": "https://github.com/mr-jignesh-dev/minecraft-mj",

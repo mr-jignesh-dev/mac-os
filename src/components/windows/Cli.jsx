@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { RiGamepadLine, RiKeyboardFill } from "react-icons/ri";
-import MacWindow from "./MacWindow.jsx";
-import TypedText from "./Typedtext.jsx";
-import CommandChips from "./Commandchips.jsx";
-import SnakeArcade from "./Snakearcade.jsx";
-import { QUIZ_QUESTIONS } from "./Quizquestions.js";
-import { modKey } from "./Platformutils.js";
+import MacWindow from "./MacWindow";
+import TypedText from "./TypedText";
+import CommandChips from "./CommandChips";
+import SnakeArcade from "./SnakeArcade";
+import { QUIZ_QUESTIONS } from "./quizQuestions";
+import { modKey } from "./platformUtils";
 import "./cli.scss";
 
 const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
@@ -51,18 +51,32 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
     [scrollToBottom]
   );
 
+  // Quit the snake game for real: unmount it (which stops its game loop and
+  // timers) and leave a one-line note where it was, the way closing a
+  // full-screen terminal app leaves a trace in the scrollback. Without this,
+  // quitting only froze the board on a "GAME OVER" panel, and running
+  // another command stacked a second live game underneath the first.
+  const closeSnake = useCallback(() => {
+    setLines((prev) =>
+      prev.some((l) => l.kind === "snake")
+        ? prev.map((l) => (l.kind === "snake" ? { ...l, kind: "output", content: "[snake exited]" } : l))
+        : prev
+    );
+    setGameActive(null);
+  }, []);
+
   const commands = {
     about: {
       description: "Learn about me",
-      fn: () => "I am a full-stack web developer passionate about React and Node.js.",
+      fn: () => "I am a full-stack web developer",
     },
     skills: {
       description: "View my technical skills",
-      fn: () => "Frontend: React, Vanilla JS, HTML/CSS\nBackend: Node.js, Express, Python",
+      fn: () => "Frontend: HTML, CSS, SCSS, Vanilla JS, React.js, Redux, Next.js \nBackend: Node.js",
     },
     projects: {
       description: "Check out my work",
-      fn: () => "1. Portfolio Website\n2. AICareerCoach\ntip: try 'open github'",
+      fn: () => "1. InterviewIQ.AI\n2. Minecraft\ntip: try 'open github'",
     },
     github: {
       description: "Open GitHub profile",
@@ -96,6 +110,9 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
     (raw) => {
       const trimmed = raw.trim();
       if (!trimmed) return;
+
+      // Running any command (including `snake` again) leaves the game.
+      closeSnake();
 
       pushLine("input", trimmed);
 
@@ -164,7 +181,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
 
       pushLine("output", `command not found: ${cmd} (type 'help' for a list)`);
     },
-    [pushLine]
+    [pushLine, closeSnake]
   );
 
   const ctx = {
@@ -350,8 +367,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
 
       if (isCmdOrCtrl && e.key.toLowerCase() === "c") {
         e.preventDefault();
-        snakeRef.current?.quit();
-        setGameActive(null);
+        closeSnake();
         return;
       }
       if (e.key === " " || e.key === "Enter" || e.key.toLowerCase() === "r") {
@@ -371,8 +387,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
       }
       if (e.key === "Escape") {
         e.preventDefault();
-        snakeRef.current?.quit();
-        setGameActive(null);
+        closeSnake();
       }
     };
 

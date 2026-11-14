@@ -5,7 +5,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { getAccentColor } from "./Themeutils.js";
+import { getAccentColor } from "./themeUtils";
 import {
   GRID,
   CELL,
@@ -21,9 +21,9 @@ import {
   SPECIAL_EVERY_TICKS,
   SPECIAL_LIFETIME_TICKS,
   SPECIAL_SPAWN_CHANCE,
-} from "./Snakeconstants.js";
-import { drawApple, drawPickup, drawSnake } from "./Snakedraw.js";
-import AttractPreview from "./Attractpreview.jsx";
+} from "./snakeConstants";
+import { drawApple, drawPickup, drawSnake } from "./snakeDraw";
+import AttractPreview from "./AttractPreview";
 
 // ---------------------------------------------------------------------------
 // Snake Arcade — retro cabinet flow: select game -> select level -> play.
@@ -240,6 +240,17 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
       rumble();
     }
   };
+
+  // The command line can now close (unmount) the game, so release the audio
+  // device then instead of leaking one AudioContext per run — browsers cap
+  // how many can be open at once.
+  useEffect(
+    () => () => {
+      const ctx = audioCtxRef.current;
+      if (ctx && ctx.state !== "closed") ctx.close().catch(() => {});
+    },
+    []
+  );
 
   const toggleSound = () => {
     setSoundOn((s) => {

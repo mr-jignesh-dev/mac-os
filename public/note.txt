@@ -37,14 +37,16 @@ interface ProjectEntry {
 const portfolioProjects: ProjectEntry[] = [
   {
     title: "InterviewIQ.AI - Smart Interview Platform",
-    description: "An AI-powered mock interview platform featuring role & experience selection, smart voice interactions, dynamic follow-up questions, and timer-based simulations.",
+    description: "An AI-powered mock interview platform featuring role & experience selection, 
+    smart voice interactions, dynamic follow-up questions, and timer-based simulations.",
     tags: ["React.js","Node.js", "Express.js","MongoDB","OpenRouter API","Razorpay","JWT"],
     repoLink: "https://github.com/mr-jignesh-dev/InterviewIQ.AI",
     demoLink: "https://interviewiq-ai-mj.onrender.com/"
   },
   {
-    title: "minecraft",
-    description: "A Minecraft interactive web experience featuring immersive animations, smooth GSAP transitions, and a responsive UI.",
+    title: "Minecraft",
+    description: "A Minecraft interactive web experience featuring immersive animations, 
+    smooth GSAP transitions, and a responsive UI.",
     tags: ["React.js","GSAP","Tailwind CSS"],
     repoLink: "https://github.com/mr-jignesh-dev/minecraft-mj",
     demoLink: "https://minecraft-net-mj.vercel.app/"
@@ -58,7 +60,14 @@ const portfolioProjects: ProjectEntry[] = [
 const education = new Map<string, string>([
   [
     "Tilak Maharashtra Vidyapeeth, Pune",[cite: 4]
-    "Bachelor of Computer Applications (BCA) — Graduating 2026 | SGPAs: Sem 1: 6.75, Sem 2: 7.90, Sem 3: 8.60, Sem 4: 7.90, Sem 5: 8.35, Sem 6: 8.10"[cite: 4]
+    "Bachelor of Computer Applications (BCA) — Graduating 2026 
+      SGPAs:  Sem 1: 6.75, 
+              Sem 2: 7.90, 
+              Sem 3: 8.60, 
+              Sem 4: 7.90, 
+              Sem 5: 8.35, 
+              Sem 6: 8.10"
+    [cite: 4]
   ]
 ]);
 
