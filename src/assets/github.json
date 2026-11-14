@@ -1,11 +1,20 @@
 [
   {
     "id": 1,
-    "image": "/project-image/image2.png",
+    "image": "/project-image/image.png",
     "title": "InterviewIQ.AI - Smart Interview Platform",
     "description": "An AI-powered mock interview platform featuring role & experience selection, smart voice interactions, dynamic follow-up questions, and timer-based simulations.",
     "tags": ["React.js","Node.js", "Express.js","MongoDB","OpenRouter API","Razorpay","JWT"],
     "repoLink": "https://github.com/mr-jignesh-dev/InterviewIQ.AI",
     "demoLink": "https://interviewiq-ai-mj.onrender.com/"
+  },
+  {
+    "id": 2,
+    "image": "/project-image/image2.png",
+    "title": "minecraft",
+    "description": "A Minecraft interactive web experience featuring immersive animations, smooth GSAP transitions, and a responsive UI.",
+    "tags": ["React.js","GSAP","Tailwind CSS"],
+    "repoLink": "https://github.com/mr-jignesh-dev/minecraft-mj",
+    "demoLink": "https://minecraft-net-mj.vercel.app/"
   }
 ]

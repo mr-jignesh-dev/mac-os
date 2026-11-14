@@ -41,6 +41,13 @@ const portfolioProjects: ProjectEntry[] = [
     tags: ["React.js","Node.js", "Express.js","MongoDB","OpenRouter API","Razorpay","JWT"],
     repoLink: "https://github.com/mr-jignesh-dev/InterviewIQ.AI",
     demoLink: "https://interviewiq-ai-mj.onrender.com/"
+  },
+  {
+    title: "minecraft",
+    description: "A Minecraft interactive web experience featuring immersive animations, smooth GSAP transitions, and a responsive UI.",
+    tags: ["React.js","GSAP","Tailwind CSS"],
+    repoLink: "https://github.com/mr-jignesh-dev/minecraft-mj",
+    demoLink: "https://minecraft-net-mj.vercel.app/"
   }
 ];
 
