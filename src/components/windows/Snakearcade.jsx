@@ -511,11 +511,18 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
 
   const resumeGame = () => runCountdownThen(() => setPhase("playing"), sfx.resume);
 
+  // Pausing during the 3-2-1 counts too: cancel the pending timers (so play
+  // can't start on its own behind the pause screen) and stop on PAUSED.
+  const pauseGame = () => {
+    clearCountdownTimers();
+    setCountdown(null);
+    setPhase("paused");
+    sfx.pause();
+  };
+
   const togglePause = () => {
-    if (phase === "playing") {
-      setPhase("paused");
-      sfx.pause();
-    } else if (phase === "paused") resumeGame();
+    if (phase === "playing" || phase === "countdown") pauseGame();
+    else if (phase === "paused") resumeGame();
   };
 
   // Returns true only when a turn was actually queued, so callers (the
@@ -556,7 +563,9 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
 
   const handleStartPause = () => {
     if (screen !== "game") return;
-    if (phase === "playing" || phase === "paused") togglePause();
+    // "countdown" belongs here: it used to fall through to beginGame(), which
+    // reset the whole run and restarted the countdown from 3.
+    if (phase === "playing" || phase === "countdown" || phase === "paused") togglePause();
     else beginGame();
   };
 
@@ -743,7 +752,7 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
                 {soundOn ? "🔊" : "🔇"}
               </button>
               <button type="button" className="cli-snake-icon-btn" onClick={handleStartPause}>
-                {phase === "playing" ? "⏸" : "▶"}
+                {phase === "playing" || phase === "countdown" ? "⏸" : "▶"}
               </button>
             </div>
           </div>

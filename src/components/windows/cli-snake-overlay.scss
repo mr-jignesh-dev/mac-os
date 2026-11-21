@@ -22,7 +22,6 @@
         line-height: 1.6;
         letter-spacing: 0.5px;
         color: var(--cli-accent);
-        text-shadow: 0 0 8px color-mix(in srgb, var(--cli-accent) 50%, transparent);
 
         @media (max-width: 768px) {
             display: block;
@@ -40,9 +39,6 @@
         background: #0b0f1a;
         border: 1px solid color-mix(in srgb, var(--cli-accent) 55%, transparent);
         border-radius: 14px;
-        box-shadow:
-            0 0 26px color-mix(in srgb, var(--cli-accent) 35%, transparent),
-            inset 0 0 20px rgba(0, 0, 0, 0.45);
     }
 
     .cli-snake-overlay-title {
@@ -71,7 +67,6 @@
         font-family: "Press Start 2P", "JetBrains Mono", monospace;
         font-size: 40px;
         color: var(--cli-accent);
-        text-shadow: 0 0 16px color-mix(in srgb, var(--cli-accent) 70%, transparent);
         animation: cliSnakeCountdownPulse 0.7s ease-in-out;
     }
 

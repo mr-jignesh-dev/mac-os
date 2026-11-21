@@ -23,7 +23,7 @@
   cursor: pointer;
   box-sizing: border-box;
   max-width: 100%;
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .cli-window .cli-arcade-level-card:hover {
   transform: translateY(-2px);
@@ -31,7 +31,6 @@
 }
 .cli-window .cli-arcade-level-card.active {
   border-color: var(--cli-accent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--cli-accent) 40%, transparent);
 }
 .cli-window .cli-arcade-level-name {
   font-family: "Press Start 2P", monospace;

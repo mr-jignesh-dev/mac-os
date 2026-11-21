@@ -243,9 +243,11 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
             <div><kbd>{modKey} + C</kbd> — Cancel current input line or interrupt active quiz/game</div>
             <div><kbd>{modKey} + K</kbd> or <kbd>Ctrl + L</kbd> — Clear terminal screen</div>
             <div><kbd>↑</kbd> / <kbd>↓</kbd> — Navigate previous command history</div>
+            <div><kbd>Alt + S</kbd> — Open/Switch App</div>
+            <div><kbd>Alt + X</kbd> — Close Active App</div>
           </div>
         </div>
-      );
+      );x``
       return null;
     },
     showHelp: () => {

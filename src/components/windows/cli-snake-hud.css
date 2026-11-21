@@ -38,7 +38,6 @@
   font-size: 12px;
   letter-spacing: 1px;
   color: var(--cli-accent);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--cli-accent) 45%, transparent);
 }
 .cli-window .cli-snake-best {
   font-size: 8px;
@@ -87,7 +86,6 @@
   border: 2px solid var(--cli-accent);
   border-radius: 4px;
   padding: 3px 8px;
-  text-shadow: 0 0 6px color-mix(in srgb, var(--cli-accent) 50%, transparent);
   white-space: nowrap;
   flex-shrink: 0;
 }

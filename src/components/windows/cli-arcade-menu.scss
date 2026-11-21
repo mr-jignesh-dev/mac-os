@@ -67,7 +67,7 @@
         background: rgba(255, 255, 255, 0.02);
         overflow: hidden;
         cursor: pointer;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+        transition: border-color 0.15s ease, transform 0.15s ease;
 
         &:hover:not(.disabled) {
             transform: translateY(-1px);
@@ -80,7 +80,6 @@
 
         &.active {
             border-color: var(--cli-accent);
-            box-shadow: 0 0 14px color-mix(in srgb, var(--cli-accent) 35%, transparent);
         }
     }
 
@@ -89,7 +88,6 @@
         width: 4px;
         flex-shrink: 0;
         background: var(--cli-accent);
-        box-shadow: 0 0 8px color-mix(in srgb, var(--cli-accent) 70%, transparent);
     }
 
     .cli-arcade-game-card-body {
@@ -137,7 +135,6 @@
         border-radius: 8px;
         overflow: hidden;
         background: #05070d;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
 
         // On narrow screens the grid collapses to one column, which made
         // this panel (and its square screen) stretch to the full window
@@ -214,12 +211,10 @@
         letter-spacing: 1px;
         color: #06140c;
         background: linear-gradient(135deg, var(--cli-accent), color-mix(in srgb, var(--cli-accent) 60%, white));
-        box-shadow: 0 0 24px color-mix(in srgb, var(--cli-accent) 55%, transparent);
-        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        transition: transform 0.12s ease;
 
         &:hover {
             transform: translateY(-1px);
-            box-shadow: 0 0 30px color-mix(in srgb, var(--cli-accent) 65%, transparent);
         }
         &:active { transform: scale(0.98); }
     }
