@@ -19,7 +19,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
 
   const inputRef = useRef(null);
   const bodyRef = useRef(null);
-  const snakeRef = useRef(null);
+  const gamesRef = useRef(null);
   const idRef = useRef(0);
 
   const quizRef = useRef(quiz);
@@ -51,15 +51,15 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
     [scrollToBottom]
   );
 
-  // Quit the snake game for real: unmount it (which stops its game loop and
+  // Quit the arcade for real: unmount it (which stops its game loop and
   // timers) and leave a one-line note where it was, the way closing a
   // full-screen terminal app leaves a trace in the scrollback. Without this,
   // quitting only froze the board on a "GAME OVER" panel, and running
   // another command stacked a second live game underneath the first.
-  const closeSnake = useCallback(() => {
+  const closeGames = useCallback(() => {
     setLines((prev) =>
-      prev.some((l) => l.kind === "snake")
-        ? prev.map((l) => (l.kind === "snake" ? { ...l, kind: "output", content: "[snake exited]" } : l))
+      prev.some((l) => l.kind === "games")
+        ? prev.map((l) => (l.kind === "games" ? { ...l, kind: "output", content: "[games exited]" } : l))
         : prev
     );
     setGameActive(null);
@@ -68,15 +68,15 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
   const commands = {
     about: {
       description: "Learn about me",
-      fn: () => "I am a full-stack web developer",
+      fn: () => "I am a full-stack web developer passionate about React and Node.js.",
     },
     skills: {
       description: "View my technical skills",
-      fn: () => "Frontend: HTML, CSS, SCSS, Vanilla JS, React.js, Redux, Next.js \nBackend: Node.js",
+      fn: () => "Frontend: React, Vanilla JS, HTML/CSS\nBackend: Node.js, Express, Python",
     },
     projects: {
       description: "Check out my work",
-      fn: () => "1. InterviewIQ.AI\n2. Minecraft\ntip: try 'open github'",
+      fn: () => "1. Portfolio Website\n2. AICareerCoach\ntip: try 'open github'",
     },
     github: {
       description: "Open GitHub profile",
@@ -85,9 +85,9 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
         return "Opening GitHub...";
       },
     },
-    snake: {
-      description: "Play Snake game",
-      fn: (args, ctx) => ctx.startSnake(),
+    games: {
+      description: "Browse and play games",
+      fn: (args, ctx) => ctx.startGames(),
     },
     quiz: {
       description: "Play trivia quiz",
@@ -111,8 +111,8 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
       const trimmed = raw.trim();
       if (!trimmed) return;
 
-      // Running any command (including `snake` again) leaves the game.
-      closeSnake();
+      // Running any command (including `games` again) leaves the game.
+      closeGames();
 
       pushLine("input", trimmed);
 
@@ -181,7 +181,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
 
       pushLine("output", `command not found: ${cmd} (type 'help' for a list)`);
     },
-    [pushLine, closeSnake]
+    [pushLine, closeGames]
   );
 
   const ctx = {
@@ -191,10 +191,10 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
       return null;
     },
     openWindow: (name) => setWindowsState && setWindowsState((s) => ({ ...s, [name]: true })),
-    startSnake: () => {
-      setGameActive("snake");
-      pushLine("snake", null);
-      // On mobile, the input that was just focused to type "snake" is
+    startGames: () => {
+      setGameActive("games");
+      pushLine("games", null);
+      // On mobile, the input that was just focused to type "games" is
       // still holding the on-screen keyboard open over the game.
       inputRef.current?.blur();
       return null;
@@ -234,7 +234,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
     showShortcuts: () => {
       pushLine(
         "jsx",
-        <div style={{ margin: "4px 0" }}>
+        <div style={{ margin: "4px 0" }}> 
           <div className="cli-out" style={{ fontWeight: "bold", marginBottom: "6px" }}>
             <RiKeyboardFill style={{ verticalAlign: "middle", marginRight: "6px" }} /> Keyboard Shortcuts:
           </div>
@@ -247,7 +247,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
             <div><kbd>Alt + X</kbd> — Close Active App</div>
           </div>
         </div>
-      );x``
+      );
       return null;
     },
     showHelp: () => {
@@ -267,19 +267,19 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
     },
   };
 
-  const handleSnakeGameOver = useCallback(() => {
-    setGameActive("snake");
+  const handleGameOver = useCallback(() => {
+    setGameActive("games");
   }, []);
 
-  const handleSnakeGameStart = useCallback(() => {
-    setGameActive("snake");
+  const handleGameStart = useCallback(() => {
+    setGameActive("games");
   }, []);
 
   const handleKeyDown = (e) => {
-    // All snake-game keys are handled by a dedicated global listener
+    // All game keys are handled by a dedicated global listener
     // (see the effect below) that works regardless of whether this input
     // has focus. Nothing to do here while the game owns input.
-    if (gameActive === "snake") return;
+    if (gameActive === "games") return;
 
     const isCmdOrCtrl = e.metaKey || e.ctrlKey;
 
@@ -357,50 +357,50 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
     }
   };
 
-  // Owns ALL snake-game keyboard controls, independent of focus. Any button
+  // Owns ALL game keyboard controls, independent of focus. Any button
   // click blurs the hidden terminal input, and the effect below intentionally
   // does NOT refocus it during gameplay (that keeps the mobile keyboard from
   // popping over the game), so this listens on window directly instead.
   useEffect(() => {
-    if (gameActive !== "snake") return;
+    if (gameActive !== "games") return;
 
-    const handleSnakeKeyDown = (e) => {
+    const handleGameKeyDown = (e) => {
       const isCmdOrCtrl = e.metaKey || e.ctrlKey;
 
       if (isCmdOrCtrl && e.key.toLowerCase() === "c") {
         e.preventDefault();
-        closeSnake();
+        closeGames();
         return;
       }
       if (e.key === " " || e.key === "Enter" || e.key.toLowerCase() === "r") {
         e.preventDefault();
-        snakeRef.current?.startGame();
+        gamesRef.current?.startGame();
         return;
       }
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
-        snakeRef.current?.setDirection(e.key);
+        gamesRef.current?.setDirection(e.key);
         return;
       }
       if (e.key.toLowerCase() === "p") {
         e.preventDefault();
-        snakeRef.current?.togglePause();
+        gamesRef.current?.togglePause();
         return;
       }
       if (e.key === "Escape") {
         e.preventDefault();
-        closeSnake();
+        closeGames();
       }
     };
 
-    window.addEventListener("keydown", handleSnakeKeyDown);
-    return () => window.removeEventListener("keydown", handleSnakeKeyDown);
+    window.addEventListener("keydown", handleGameKeyDown);
+    return () => window.removeEventListener("keydown", handleGameKeyDown);
   }, [gameActive]);
 
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
       if (e.metaKey || e.ctrlKey) return;
-      if (gameActive === "snake") return;
+      if (gameActive === "games") return;
 
       if (document.activeElement !== inputRef.current) {
         inputRef.current?.focus();
@@ -456,10 +456,10 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                runCommand("snake");
+                runCommand("games");
               }}
             >
-              snake
+              games
             </span>
             .
           </div>
@@ -469,7 +469,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
               return (
                 <div key={line.id} className="cli-line-input">
                   <span className="cli-prompt">
-                    {quiz && gameActive !== "snake" ? "quiz(answer):~$" : "jigneshmakwana:~$"}
+                    {quiz && gameActive !== "games" ? "quiz(answer):~$" : "jigneshmakwana:~$"}
                   </span>{" "}
                   {line.content}
                 </div>
@@ -478,13 +478,13 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
             if (line.kind === "jsx") {
               return <div key={line.id}>{line.content}</div>;
             }
-            if (line.kind === "snake") {
+            if (line.kind === "games") {
               return (
                 <SnakeArcade
                   key={line.id}
-                  ref={snakeRef}
-                  onGameOver={handleSnakeGameOver}
-                  onGameStart={handleSnakeGameStart}
+                  ref={gamesRef}
+                  onGameOver={handleGameOver}
+                  onGameStart={handleGameStart}
                 />
               );
             }
@@ -493,7 +493,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
 
           <div className="cli-line-input cli-active-row">
             <span className="cli-prompt">
-              {quiz && gameActive !== "snake" ? "quiz(answer):~$" : "jigneshmakwana:~$"}
+              {quiz && gameActive !== "games" ? "quiz(answer):~$" : "jigneshmakwana:~$"}
             </span>
             <input
               ref={inputRef}

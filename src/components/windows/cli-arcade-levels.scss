@@ -7,6 +7,37 @@
         margin-bottom: 6px;
     }
 
+    // Back button + title on one line, matching the bordered buttons used in
+    // the game screen's toolbar.
+    .cli-arcade-levels-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+
+        .cli-arcade-aside-title {
+            margin-bottom: 0;
+        }
+    }
+
+    .cli-arcade-back-btn {
+        flex-shrink: 0;
+        font-family: "Press Start 2P", "JetBrains Mono", monospace;
+        font-size: 8px;
+        line-height: 1;
+        letter-spacing: 0.5px;
+        padding: 6px 8px;
+        background: transparent;
+        color: var(--cli-accent);
+        border: 2px solid var(--cli-accent);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: transform 0.1s ease, background-color 0.15s ease;
+
+        &:hover { background: color-mix(in srgb, var(--cli-accent) 12%, transparent); }
+        &:active { transform: scale(0.94); }
+    }
+
     .cli-arcade-levels {
         display: flex;
         flex-direction: column;

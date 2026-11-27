@@ -5,7 +5,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { getAccentColor } from "./Themeutils.js";
+import { getAccentColor } from "./themeUtils.js";
 import {
   GRID,
   CELL,
@@ -21,7 +21,7 @@ import {
   SPECIAL_EVERY_TICKS,
   SPECIAL_LIFETIME_TICKS,
   SPECIAL_SPAWN_CHANCE,
-} from "./Snakeconstants.js";
+} from "./snakeConstants.js";
 import { drawApple, drawPickup, drawSnake } from "./Snakedraw.js";
 import AttractPreview from "./Attractpreview.jsx";
 
@@ -622,6 +622,12 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
     setScreen("levels");
   };
 
+  // Level list -> game list (one step further back than backToLevels).
+  const backToMenu = () => {
+    sfx.back();
+    setScreen("menu");
+  };
+
   useImperativeHandle(ref, () => ({
     startGame: () => {
       if (screen === "menu") return enterLevels();
@@ -712,7 +718,18 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
 
       {screen === "levels" && (
         <div className="cli-arcade-levels">
-          <div className="cli-arcade-aside-title">SELECT LEVEL</div>
+          <div className="cli-arcade-levels-header">
+            <button
+              type="button"
+              className="cli-arcade-back-btn"
+              onClick={backToMenu}
+              title="Back to games"
+              aria-label="Back to games"
+            >
+              ‹ BACK
+            </button>
+            <span className="cli-arcade-aside-title">SELECT LEVEL</span>
+          </div>
           {LEVELS.map((lvl, i) => (
             <div
               key={lvl.id}

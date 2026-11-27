@@ -5,6 +5,35 @@
   letter-spacing: 1px;
   margin-bottom: 6px;
 }
+.cli-window .cli-arcade-levels-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.cli-window .cli-arcade-levels-header .cli-arcade-aside-title {
+  margin-bottom: 0;
+}
+.cli-window .cli-arcade-back-btn {
+  flex-shrink: 0;
+  font-family: "Press Start 2P", "JetBrains Mono", monospace;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--cli-accent);
+  border: 2px solid var(--cli-accent);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+.cli-window .cli-arcade-back-btn:hover {
+  background: color-mix(in srgb, var(--cli-accent) 12%, transparent);
+}
+.cli-window .cli-arcade-back-btn:active {
+  transform: scale(0.94);
+}
 .cli-window .cli-arcade-levels {
   display: flex;
   flex-direction: column;
