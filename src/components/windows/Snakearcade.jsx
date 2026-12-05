@@ -14,7 +14,6 @@ import {
   MOBILE_MAX_ROWS,
   MOBILE_RESERVED_HEIGHT,
   LEVELS,
-  GAMES,
   getBest,
   setBestIfHigher,
   INVINCIBLE_TICKS,
@@ -24,6 +23,18 @@ import {
 } from "./Snakeconstants.js";
 import { drawApple, drawPickup, drawSnake } from "./Snakedraw.js";
 import AttractPreview from "./Attractpreview.jsx";
+import TetrisGame from "./tetris/Tetrisgame.jsx";
+import TetrisPreview from "./tetris/Tetrispreview.jsx";
+import { TETRIS_LEVELS } from "./tetris/Tetrislevels.js";
+import { getTetrisBest } from "./tetris/Tetrisconstants.js";
+
+// Everything the menu needs to know about each game. Adding a game means
+// adding an entry here (plus its preview and its play component below).
+const GAMES = [
+  { id: "snake", name: "SNAKE", desc: "Classic Nokia nibbler · 1997", available: true, rom: "01", bin: "SNAKE.BIN", levels: LEVELS, getBest },
+  { id: "tetris", name: "TETRIS", desc: "Falling blocks puzzle · 1984", available: true, rom: "02", bin: "TETRIS.BIN", levels: TETRIS_LEVELS, getBest: getTetrisBest },
+  { id: "pong", name: "PONG", desc: "Retro tennis rally · 1972", available: false, rom: "03", bin: "PONG.BIN", levels: [], getBest: () => 0 },
+];
 
 // ---------------------------------------------------------------------------
 // Snake Arcade — retro cabinet flow: select game -> select level -> play.
@@ -40,6 +51,8 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
 
   const [screen, setScreen] = useState("menu"); // menu | levels | game
   const [levelIndex, setLevelIndex] = useState(0);
+  const [gameId, setGameId] = useState("snake");
+  const tetrisRef = useRef(null);
   const [phase, setPhase] = useState("ready"); // ready | countdown | playing | paused | over
   const [score, setScore] = useState(0);
   const [invincibleLeft, setInvincibleLeft] = useState(0);
@@ -53,7 +66,9 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
     }
   });
 
-  const level = LEVELS[levelIndex];
+  const game = GAMES.find((g) => g.id === gameId);
+  const levels = game.levels; // the level list of whichever game is selected
+  const level = LEVELS[levelIndex] || LEVELS[0]; // Snake's current level (only read while Snake is playing)
 
   // On phones the board is drawn at a larger cell size. The canvas's
   // internal resolution changes with it, so the snake stays crisp instead
@@ -341,7 +356,7 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
   // mounts, or the cell size / row count changes — the canvas doesn't
   // exist while on the menu/levels screens.
   useEffect(() => {
-    if (screen !== "game") return;
+    if (screen !== "game" || gameId !== "snake") return;
     const canvas = canvasRef.current;
     if (canvas) {
       canvas.width = GRID * cell;
@@ -349,10 +364,10 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
       draw(); // avoid a blank flash before the next tick/countdown redraws it
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, cell, rows]);
+  }, [screen, cell, rows, gameId]);
 
   useEffect(() => {
-    if (screen !== "game" || phase !== "playing") return;
+    if (screen !== "game" || phase !== "playing" || gameId !== "snake") return;
 
     const endGame = (s) => {
       s.over = true;
@@ -444,7 +459,7 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
 
     const interval = setInterval(tick, level.tick);
     return () => clearInterval(interval);
-  }, [screen, phase, soundOn, level, onGameOver]);
+  }, [screen, phase, soundOn, level, onGameOver, gameId]);
 
   // --- 3-2-1 countdown, shared by Start / Resume / Play Again ------------
   const clearCountdownTimers = () => {
@@ -525,16 +540,35 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
     else if (phase === "paused") resumeGame();
   };
 
+  // Choose a game on the menu. Only playable games can be selected, and the
+  // level cursor starts over because each game has its own level list.
+  const selectGame = (id) => {
+    const g = GAMES.find((x) => x.id === id);
+    if (!g || !g.available || id === gameId) return;
+    sfx.nav();
+    setGameId(id);
+    setLevelIndex(0);
+  };
+
   // Returns true only when a turn was actually queued, so callers (the
   // swipe handler) can skip feedback for ignored input.
   const applyDirection = (key) => {
+    if (screen === "menu") {
+      if (key === "ArrowUp" || key === "ArrowDown") {
+        const playable = GAMES.filter((g) => g.available);
+        const i = playable.findIndex((g) => g.id === gameId);
+        const step = key === "ArrowDown" ? 1 : -1;
+        selectGame(playable[(i + step + playable.length) % playable.length].id);
+      }
+      return false;
+    }
     if (screen === "levels") {
       if (key === "ArrowUp") {
         sfx.nav();
-        setLevelIndex((i) => (i - 1 + LEVELS.length) % LEVELS.length);
+        setLevelIndex((i) => (i - 1 + levels.length) % levels.length);
       } else if (key === "ArrowDown") {
         sfx.nav();
-        setLevelIndex((i) => (i + 1) % LEVELS.length);
+        setLevelIndex((i) => (i + 1) % levels.length);
       }
       return false;
     }
@@ -613,6 +647,10 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
   const playLevel = (idx) => {
     sfx.levelPick();
     setLevelIndex(idx);
+    if (gameId === "tetris") {
+      setScreen("game"); // Tetris counts 3-2-1 by itself as it mounts
+      return;
+    }
     beginGame(null, LEVELS[idx]);
   };
 
@@ -628,14 +666,17 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
     setScreen("menu");
   };
 
+  const tetrisOnScreen = screen === "game" && gameId === "tetris";
+
   useImperativeHandle(ref, () => ({
-    startGame: () => {
+    startGame: (key) => {
       if (screen === "menu") return enterLevels();
       if (screen === "levels") return playLevel(levelIndex);
+      if (tetrisOnScreen) return tetrisRef.current?.startGame(key);
       if (phase === "ready" || phase === "over") beginGame();
     },
-    setDirection: (key) => applyDirection(key),
-    togglePause: () => togglePause(),
+    setDirection: (key) => (tetrisOnScreen ? tetrisRef.current?.setDirection(key) : applyDirection(key)),
+    togglePause: () => (tetrisOnScreen ? tetrisRef.current?.togglePause() : togglePause()),
     quit: () => {
       clearCountdownTimers();
       const s = stateRef.current;
@@ -645,7 +686,7 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
     },
   }));
 
-  const overallBest = Math.max(...LEVELS.map((l) => getBest(l.id)));
+  const overallBest = Math.max(0, ...game.levels.map((l) => game.getBest(l.id)));
 
   return (
     <div
@@ -656,7 +697,7 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
       onClick={(e) => e.stopPropagation()}
       style={{
         width: "100%",
-        maxWidth: screen === "game" ? GRID * cell : screen === "menu" ? 360 : 300,
+        maxWidth: screen === "game" ? (gameId === "tetris" ? 330 : GRID * cell) : screen === "menu" ? 360 : 300,
         margin: "10px auto",
       }}
     >
@@ -669,42 +710,46 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
 
           <div className="cli-arcade-menu-grid">
             <div className="cli-arcade-game-list">
-              {GAMES.map((g) => (
-                <div
-                  key={g.id}
-                  className={`cli-arcade-game-card ${g.available ? "active" : "disabled"}`}
-                  onClick={g.available ? enterLevels : undefined}
-                >
-                  {g.available && <div className="cli-arcade-game-card-bar" />}
-                  <div className="cli-arcade-game-card-body">
-                    <div className="cli-arcade-game-card-top">
-                      <span className="cli-arcade-game-name">{g.name}</span>
-                      <span className={`cli-arcade-chip ${g.available ? "active" : ""}`}>
-                        {g.available ? "ACTIVE" : "SOON"}
-                      </span>
+              {GAMES.map((g) => {
+                const selected = g.available && g.id === gameId;
+                return (
+                  <div
+                    key={g.id}
+                    className={`cli-arcade-game-card ${selected ? "active" : g.available ? "" : "disabled"}`}
+                    onClick={g.available ? () => selectGame(g.id) : undefined}
+                  >
+                    {selected && <div className="cli-arcade-game-card-bar" />}
+                    <div className="cli-arcade-game-card-body">
+                      <div className="cli-arcade-game-card-top">
+                        <span className="cli-arcade-game-name">{g.name}</span>
+                        <span className={`cli-arcade-chip ${selected ? "active" : ""}`}>
+                          {selected ? "ACTIVE" : g.available ? "READY" : "SOON"}
+                        </span>
+                      </div>
+                      <div className="cli-arcade-game-desc">{g.desc}</div>
                     </div>
-                    <div className="cli-arcade-game-desc">{g.desc}</div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="cli-arcade-preview-panel">
               <div className="cli-arcade-preview-header">
-                <span>ROM: 01</span>
+                <span>ROM: {game.rom}</span>
                 <span>LIVE</span>
               </div>
               <div className="cli-arcade-preview-screen">
-                <AttractPreview />
+                {gameId === "tetris" ? <TetrisPreview key="tetris" /> : <AttractPreview key="snake" />}
               </div>
               <div className="cli-arcade-preview-footer">
-                <span>SNAKE.BIN</span>
+                <span>{game.bin}</span>
                 <span>HI: {overallBest}</span>
               </div>
             </div>
           </div>
 
           <div className="cli-arcade-controls-row cli-snake-kbd-hint">
+            <span><b>↑ ↓</b> Select</span>
             <span><b>↵ Enter</b> Start</span>
             <span><b>Esc</b> Quit</span>
           </div>
@@ -730,20 +775,32 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
             </button>
             <span className="cli-arcade-aside-title">SELECT LEVEL</span>
           </div>
-          {LEVELS.map((lvl, i) => (
+          {levels.map((lvl, i) => (
             <div
               key={lvl.id}
               className={`cli-arcade-level-card ${i === levelIndex ? "active" : ""}`}
               onClick={() => playLevel(i)}
             >
               <div className="cli-arcade-level-name">{lvl.name}</div>
-              <div className="cli-arcade-level-best">BEST: {String(getBest(lvl.id)).padStart(4, "0")}</div>
+              <div className="cli-arcade-level-best">BEST: {String(game.getBest(lvl.id)).padStart(4, "0")}</div>
             </div>
           ))}
         </div>
       )}
 
-      {screen === "game" && (
+      {tetrisOnScreen && (
+        <TetrisGame
+          ref={tetrisRef}
+          level={TETRIS_LEVELS[levelIndex] || TETRIS_LEVELS[0]}
+          soundOn={soundOn}
+          onToggleSound={toggleSound}
+          onBack={backToLevels}
+          onGameStart={onGameStart}
+          onGameOver={onGameOver}
+        />
+      )}
+
+      {screen === "game" && gameId === "snake" && (
         <div
           // Swipes are read on the whole game area, not just the board, so
           // there is plenty of room to swipe in. touch-action:none stops

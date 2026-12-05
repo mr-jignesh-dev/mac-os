@@ -1,0 +1,105 @@
+// Tetris-specific layout only. The toolbar, buttons, overlays, modal and
+// countdown all reuse Snake's classes (cli-snake-*), so the two games share
+// one look and follow the active theme through var(--cli-accent).
+// No shadows, anywhere.
+
+.cli-window {
+    .cli-tetris {
+        width: 100%;
+    }
+
+    // Level name + its rules, one small muted line (like Snake's legend row).
+    .cli-tetris-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 12px;
+        margin-bottom: 6px;
+        font-size: 9px;
+        color: var(--cli-muted);
+    }
+
+    // Board on the left, side panels on the right.
+    .cli-tetris-play {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 8px;
+        padding-bottom: 12px;
+        // Stops the browser scrolling/zooming the page while you swipe.
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    // A 1:2 board. Its height is the thing we pick; the width follows from the
+    // aspect ratio. The height is capped by what's left of the screen so the
+    // whole board always fits without scrolling (touch scrolling is off here).
+    // content-box keeps the dashed frame from squashing the canvas inside it.
+    .cli-tetris-board {
+        position: relative;
+        box-sizing: content-box;
+        flex-shrink: 0;
+        overflow: hidden;
+        aspect-ratio: 1 / 2;
+        height: clamp(260px, calc(100vh - 380px), 400px);
+        height: clamp(260px, calc(100dvh - 380px), 400px);
+    }
+
+    .cli-tetris-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .cli-tetris-side {
+        width: 78px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .cli-tetris-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 6px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        background: #05070d;
+    }
+
+    .cli-tetris-panel-label {
+        font-family: "Press Start 2P", "JetBrains Mono", monospace;
+        font-size: 7px;
+        letter-spacing: 0.5px;
+        color: var(--cli-muted);
+    }
+
+    .cli-tetris-panel-value {
+        font-family: "Press Start 2P", "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--cli-accent);
+    }
+
+    .cli-tetris-next-canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+    }
+
+    // The board is narrow, so the Game Over buttons stack instead of overflowing.
+    .cli-tetris-modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+
+        .cli-snake-btn {
+            width: 100%;
+            margin-top: 0;
+        }
+    }
+}
