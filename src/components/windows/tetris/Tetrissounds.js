@@ -66,6 +66,11 @@ export function createTetrisSounds(isOnRef) {
       tone({ freq: 440, dur: 0.07 });
       tone({ freq: 660, at: 0.07, dur: 0.12 });
     },
+    // swap: a quick up-and-back "whoosh" — nothing else sounds like it
+    swap: () => {
+      tone({ freq: 520, to: 820, dur: 0.06, type: "triangle", vol: 0.1 });
+      tone({ freq: 820, to: 520, at: 0.06, dur: 0.06, type: "triangle", vol: 0.1 });
+    },
     lock: () => tone({ freq: 160, to: 90, dur: 0.07, vol: 0.1 }),
     hardDrop: () => {
       tone({ freq: 700, to: 120, dur: 0.12, type: "sawtooth", vol: 0.08 });

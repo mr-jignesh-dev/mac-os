@@ -677,6 +677,8 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
     },
     setDirection: (key) => (tetrisOnScreen ? tetrisRef.current?.setDirection(key) : applyDirection(key)),
     togglePause: () => (tetrisOnScreen ? tetrisRef.current?.togglePause() : togglePause()),
+    // Any other plain key (e.g. C = swap in Tetris). Returns true if the game used it.
+    pressKey: (key) => (tetrisOnScreen ? !!tetrisRef.current?.pressKey(key) : false),
     quit: () => {
       clearCountdownTimers();
       const s = stateRef.current;
@@ -697,7 +699,7 @@ const SnakeArcade = forwardRef(({ onGameOver, onGameStart }, ref) => {
       onClick={(e) => e.stopPropagation()}
       style={{
         width: "100%",
-        maxWidth: screen === "game" ? (gameId === "tetris" ? 330 : GRID * cell) : screen === "menu" ? 360 : 300,
+        maxWidth: screen === "game" ? (gameId === "tetris" ? 420 : GRID * cell) : screen === "menu" ? 360 : 300,
         margin: "10px auto",
       }}
     >

@@ -374,7 +374,7 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
       }
       if (e.key === " " || e.key === "Enter" || e.key.toLowerCase() === "r") {
         e.preventDefault();
-        gamesRef.current?.startGame();
+        gamesRef.current?.startGame(e.key);
         return;
       }
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
@@ -385,6 +385,12 @@ const Cli = ({ windowName, setWindowsState, zIndex, bringToFront }) => {
       if (e.key.toLowerCase() === "p") {
         e.preventDefault();
         gamesRef.current?.togglePause();
+        return;
+      }
+      // Any other plain key goes to the game (e.g. C swaps pieces in Tetris). Keys held
+      // with Ctrl/Cmd/Alt are left alone, so your Alt+S / Alt+X app shortcuts still work.
+      if (!e.altKey && !isCmdOrCtrl && gamesRef.current?.pressKey?.(e.key)) {
+        e.preventDefault();
         return;
       }
       if (e.key === "Escape") {

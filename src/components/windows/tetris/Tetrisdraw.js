@@ -97,7 +97,7 @@ export const drawBoard = (ctx, state, { cell, accent, ghost = false, gridLines =
 };
 
 /** The "next piece" box: the piece centred in a square canvas. */
-export const drawNext = (ctx, type, boxPx, accent) => {
+export const drawNext = (ctx, type, boxPx, accent, dim = false) => {
   const pal = palette(accent);
   ctx.fillStyle = "#05070d";
   ctx.fillRect(0, 0, boxPx, boxPx);
@@ -111,7 +111,9 @@ export const drawNext = (ctx, type, boxPx, accent) => {
   const size = Math.floor(boxPx / 5);
   const ox = Math.round((boxPx - wCells * size) / 2) - Math.min(...cs) * size;
   const oy = Math.round((boxPx - hCells * size) / 2) - Math.min(...rs) * size;
+  if (dim) ctx.globalAlpha = 0.3; // swap already used for this piece
   cells.forEach(([r, c]) => drawCell(ctx, ox + c * size, oy + r * size, size, pal[type]));
+  ctx.globalAlpha = 1;
 };
 
 export { SHAPES };

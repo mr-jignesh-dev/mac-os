@@ -4,6 +4,7 @@
 //   drag down         soft drop, one row per `step` pixels
 //   quick tap         rotate
 //   fast flick down   hard drop
+//   fast flick up     swap the falling piece with the next one
 //
 // Everything is applied WHILE the finger moves (not when it lifts), and each
 // recognised step re-anchors to the finger, so one continuous drag can chain
@@ -16,6 +17,7 @@ export const createGestureHandler = ({
   onSoftDrop,
   onRotate,
   onHardDrop,
+  onSwap,
   now = () => Date.now(),
 }) => {
   let start = null;
@@ -78,7 +80,14 @@ export const createGestureHandler = ({
       // (~0.2 px/ms) must stay a soft drop; real flicks are well above 0.4.
       const speed = dy / Math.max(dt, 1);
       const isFlickDown = dy > step * 2 && dt < 250 && speed > 0.4 && Math.abs(dy) > 2 * Math.abs(dx);
-      if (isFlickDown) onHardDrop();
+      if (isFlickDown) {
+        onHardDrop();
+        return;
+      }
+      // ...and the same flick going UP swaps the piece with the next one.
+      const upSpeed = -dy / Math.max(dt, 1);
+      const isFlickUp = -dy > step * 2 && dt < 250 && upSpeed > 0.4 && Math.abs(dy) > 2 * Math.abs(dx);
+      if (isFlickUp && onSwap) onSwap();
     },
 
     cancel: reset,

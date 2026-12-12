@@ -60,7 +60,8 @@ const spawn = (state, type) => {
 
 const advance = (state) => {
   const t = takeFromBag(state.bag, state.rng);
-  return spawn({ ...state, nextType: t.type, bag: t.bag }, state.nextType);
+  // a fresh piece also earns back the one swap allowed per piece
+  return spawn({ ...state, nextType: t.type, bag: t.bag, swapUsed: false }, state.nextType);
 };
 
 /** Push a junk row up from the bottom. `overflow` is true if that shoved
@@ -93,7 +94,7 @@ export function createGame({ level, rng = Math.random, rows = ROWS, cols = COLS 
   return spawn(
     {
       grid, piece: null, nextType: second.type, bag: second.bag, rng,
-      score: 0, lines: 0, pieces: 0, over: false, level: level || null, rows, cols,
+      score: 0, lines: 0, pieces: 0, over: false, level: level || null, rows, cols, swapUsed: false,
     },
     first.type
   );
@@ -128,6 +129,21 @@ export const softDrop = (state) => {
   const p = state.piece;
   if (collides(state.grid, p.type, p.rot, p.x, p.y + 1)) return state;
   return { ...state, piece: { ...p, y: p.y + 1 }, score: state.score + 1 };
+};
+
+/** Swap the falling piece with the NEXT piece: the next piece drops in at the
+ *  top and the one you were holding becomes the new "next". Allowed once per
+ *  piece (the allowance returns when it locks), so it is a choice between two
+ *  pieces rather than a free reroll. Returns the SAME state when it can't
+ *  swap: already used, both are the same shape, or the other piece wouldn't
+ *  fit at the top. */
+export const swapNext = (state) => {
+  if (state.over || state.swapUsed) return state;
+  const current = state.piece.type;
+  if (current === state.nextType) return state;
+  const swapped = spawn({ ...state, nextType: current }, state.nextType);
+  if (swapped.over) return state;
+  return { ...swapped, swapUsed: true };
 };
 
 /** The row the piece would land on — for the ghost outline. */

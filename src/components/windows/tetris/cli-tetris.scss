@@ -6,6 +6,35 @@
 .cli-window {
     .cli-tetris {
         width: 100%;
+        // As wide as its own grid (board + gap + side column), so the toolbar and the
+        // level line line up with the board's edges instead of sticking out past it.
+        // The 270px floor keeps the toolbar's five controls from being squeezed.
+        max-width: max(270px, calc(var(--tetris-fit-h, var(--tetris-max-h)) / 2 + 6px + 8px + var(--tetris-side-w)));
+        margin-left: auto;
+        margin-right: auto;
+
+        // Two knobs drive the whole layout:
+        //   --tetris-side-w  width of the right-hand column (NEXT / LINES / LEVEL / HOW TO PLAY)
+        //   --tetris-max-h   the tallest the board may get, so it always fits on screen
+        --tetris-side-w: 140px;
+        --tetris-max-h: clamp(300px, calc(100vh - 380px), 420px);
+        @supports (height: 100dvh) {
+            --tetris-max-h: clamp(300px, calc(100dvh - 380px), 420px);
+        }
+
+        @media (max-width: 768px) {
+            --tetris-side-w: 88px;
+            --tetris-max-h: clamp(260px, calc(100vh - 400px), 440px);
+            @supports (height: 100dvh) {
+                --tetris-max-h: clamp(260px, calc(100dvh - 400px), 440px);
+            }
+        }
+
+        // Very narrow (a ~280-340px phone): the help moves underneath, so the side
+        // column only has to fit NEXT / LINES / LEVEL and the board gets the room.
+        @media (max-width: 340px) {
+            --tetris-side-w: 72px;
+        }
     }
 
     // Level name + its rules, one small muted line (like Snake's legend row).
@@ -19,11 +48,21 @@
         color: var(--cli-muted);
     }
 
-    // Board on the left, side panels on the right.
+    // Board on the left, side column on the right. The side column has a fixed
+    // width; the board takes whatever is left, up to a cap — so on a narrow
+    // phone the board shrinks to fit instead of pushing the side panels off the
+    // edge (the old layout fixed the board's HEIGHT, which fixed its width).
     .cli-tetris-play {
-        display: flex;
+        display: grid;
+        // --tetris-fit-h is measured by the component (see Tetrisfit.js); --tetris-max-h is the fallback before that.
+        grid-template-columns: minmax(0, calc(var(--tetris-fit-h, var(--tetris-max-h)) / 2 + 6px)) var(--tetris-side-w);
+        // The board spans the whole left; the side column and the help stack on the right.
+        grid-template-areas:
+            "board side"
+            "board help";
+        grid-template-rows: auto 1fr;
         justify-content: center;
-        align-items: flex-start;
+        align-items: start;
         gap: 8px;
         padding-bottom: 12px;
         // Stops the browser scrolling/zooming the page while you swipe.
@@ -32,18 +71,15 @@
         user-select: none;
     }
 
-    // A 1:2 board. Its height is the thing we pick; the width follows from the
-    // aspect ratio. The height is capped by what's left of the screen so the
-    // whole board always fits without scrolling (touch scrolling is off here).
-    // content-box keeps the dashed frame from squashing the canvas inside it.
+    // A 1:2 board whose width is the column's width (minus its 3px dashed
+    // frame). content-box keeps that frame from squashing the canvas inside.
     .cli-tetris-board {
+        grid-area: board;
         position: relative;
         box-sizing: content-box;
-        flex-shrink: 0;
-        overflow: hidden;
+        width: calc(100% - 6px);
         aspect-ratio: 1 / 2;
-        height: clamp(260px, calc(100vh - 380px), 400px);
-        height: clamp(260px, calc(100dvh - 380px), 400px);
+        overflow: hidden;
     }
 
     .cli-tetris-canvas {
@@ -53,11 +89,11 @@
     }
 
     .cli-tetris-side {
-        width: 78px;
-        flex-shrink: 0;
+        grid-area: side;
         display: flex;
         flex-direction: column;
         gap: 8px;
+        min-width: 0;
     }
 
     .cli-tetris-panel {
@@ -65,10 +101,17 @@
         flex-direction: column;
         align-items: center;
         gap: 4px;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
         padding: 6px;
         border: 1px solid #334155;
         border-radius: 6px;
         background: #05070d;
+        color: inherit;
+        font: inherit;
+        text-align: center;
     }
 
     .cli-tetris-panel-label {
@@ -84,10 +127,137 @@
         color: var(--cli-accent);
     }
 
+    // NEXT is also the swap button.
+    .cli-tetris-next {
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        border-color: color-mix(in srgb, var(--cli-accent) 55%, transparent);
+        transition: border-color 0.15s ease, transform 0.1s ease;
+
+        &:hover { border-color: var(--cli-accent); }
+        &:active { transform: scale(0.97); }
+        // Swap already used for this piece: it reads as unavailable until the piece locks.
+        &.is-used {
+            border-color: #334155;
+            cursor: default;
+        }
+    }
+
     .cli-tetris-next-canvas {
         display: block;
         width: 100%;
+        max-width: 72px;
         aspect-ratio: 1 / 1;
+    }
+
+    .cli-tetris-swap-hint {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        line-height: 1.2;
+        color: var(--cli-accent);
+    }
+    .cli-tetris-next.is-used .cli-tetris-swap-hint {
+        color: var(--cli-muted);
+    }
+
+    // ---- HOW TO PLAY: a keyboard version and a touch version -----------------
+    .cli-tetris-help {
+        grid-area: help;
+        align-items: stretch;
+        gap: 6px;
+        text-align: left;
+
+        .cli-tetris-panel-label {
+            text-align: center;
+        }
+    }
+
+    .cli-tetris-help-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        line-height: 1.3;
+        color: var(--cli-muted);
+
+        li {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        kbd {
+            flex: 0 0 auto;
+            min-width: 34px;
+            padding: 0 3px;
+            border: 1px solid #334155;
+            border-radius: 3px;
+            background: #0a0d12;
+            color: var(--cli-accent);
+            font: inherit;
+            font-size: 8px;
+            text-align: center;
+        }
+
+        b {
+            color: var(--cli-accent);
+            font-weight: 600;
+        }
+    }
+
+    // Touch screens: the gesture sits above what it does, to fit the narrow column.
+    .cli-tetris-help-list.cli-tetris-only-touch {
+        display: none;
+        gap: 5px;
+        font-size: 8px;
+
+        li {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+    }
+
+    .cli-tetris-only-touch {
+        display: none;
+    }
+
+    // Phones and small windows: touch wording, compact side column.
+    @media (max-width: 768px) {
+        .cli-tetris-help-list.cli-tetris-only-keys,
+        .cli-tetris-only-keys {
+            display: none;
+        }
+
+        .cli-tetris-help-list.cli-tetris-only-touch {
+            display: flex;
+        }
+
+        .cli-tetris-only-touch {
+            display: inline;
+        }
+
+        .cli-tetris-side {
+            gap: 6px;
+        }
+
+        .cli-tetris-panel {
+            padding: 5px;
+        }
+
+        // LINES / LEVEL become one slim row each: label left, value right.
+        .cli-tetris-stat {
+            flex-direction: row;
+            justify-content: space-between;
+            padding: 5px 7px;
+        }
     }
 
     // The board is narrow, so the Game Over buttons stack instead of overflowing.
@@ -100,6 +270,414 @@
         .cli-snake-btn {
             width: 100%;
             margin-top: 0;
+        }
+    }
+
+    // On a narrow phone the board can be only ~130px wide: shrink the text that sits on it.
+    @media (max-width: 480px) {
+        .cli-tetris-board {
+            .cli-snake-modal {
+                max-width: 94%;
+                padding: 12px 10px;
+            }
+            .cli-snake-overlay-title {
+                font-size: 10px;
+            }
+            .cli-snake-overlay-text,
+            .cli-snake-touch-hint {
+                font-size: 8px;
+            }
+            .cli-snake-countdown {
+                font-size: 32px;
+            }
+        }
+    }
+
+    // Very narrow screens: help goes UNDER the board as two short columns, and the
+    // side panels spread out to match the board's height (NEXT at the top, LEVEL
+    // at the bottom) instead of leaving a gap.
+    @media (max-width: 340px) {
+        .cli-tetris-play {
+            grid-template-areas:
+                "board side"
+                "help help";
+            grid-template-rows: auto auto;
+        }
+
+        .cli-tetris-side {
+            align-self: stretch;
+            justify-content: space-between;
+        }
+
+        .cli-tetris-help-list.cli-tetris-only-touch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 8px;
+
+            li {
+                flex-direction: row;
+                align-items: baseline;
+                gap: 5px;
+            }
+        }
+
+        .cli-tetris-help .cli-tetris-panel-label {
+            white-space: nowrap;
+        }
+    }
+
+    // Not enough room for the how-to-play panel next to a decent-sized board:
+    // hide it (the countdown screen still shows the controls) and give the
+    // board the space.
+    .cli-tetris[data-compact] {
+        .cli-tetris-help {
+            display: none;
+        }
+
+        .cli-tetris-play {
+            grid-template-areas: "board side";
+            grid-template-rows: auto;
+        }
+    }
+}// Tetris-specific layout only. The toolbar, buttons, overlays, modal and
+// countdown all reuse Snake's classes (cli-snake-*), so the two games share
+// one look and follow the active theme through var(--cli-accent).
+// No shadows, anywhere.
+
+.cli-window {
+    .cli-tetris {
+        width: 100%;
+        // As wide as its own grid (board + gap + side column), so the toolbar and the
+        // level line line up with the board's edges instead of sticking out past it.
+        // The 270px floor keeps the toolbar's five controls from being squeezed.
+        max-width: max(270px, calc(var(--tetris-fit-h, var(--tetris-max-h)) / 2 + 6px + 8px + var(--tetris-side-w)));
+        margin-left: auto;
+        margin-right: auto;
+
+        // Two knobs drive the whole layout:
+        //   --tetris-side-w  width of the right-hand column (NEXT / LINES / LEVEL / HOW TO PLAY)
+        //   --tetris-max-h   the tallest the board may get, so it always fits on screen
+        --tetris-side-w: 140px;
+        --tetris-max-h: clamp(300px, calc(100vh - 380px), 420px);
+        @supports (height: 100dvh) {
+            --tetris-max-h: clamp(300px, calc(100dvh - 380px), 420px);
+        }
+
+        @media (max-width: 768px) {
+            --tetris-side-w: 88px;
+            --tetris-max-h: clamp(260px, calc(100vh - 400px), 440px);
+            @supports (height: 100dvh) {
+                --tetris-max-h: clamp(260px, calc(100dvh - 400px), 440px);
+            }
+        }
+
+        // Very narrow (a ~280-340px phone): the help moves underneath, so the side
+        // column only has to fit NEXT / LINES / LEVEL and the board gets the room.
+        @media (max-width: 340px) {
+            --tetris-side-w: 72px;
+        }
+    }
+
+    // Level name + its rules, one small muted line (like Snake's legend row).
+    .cli-tetris-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 12px;
+        margin-bottom: 6px;
+        font-size: 9px;
+        color: var(--cli-muted);
+    }
+
+    // Board on the left, side column on the right. The side column has a fixed
+    // width; the board takes whatever is left, up to a cap — so on a narrow
+    // phone the board shrinks to fit instead of pushing the side panels off the
+    // edge (the old layout fixed the board's HEIGHT, which fixed its width).
+    .cli-tetris-play {
+        display: grid;
+        // --tetris-fit-h is measured by the component (see Tetrisfit.js); --tetris-max-h is the fallback before that.
+        grid-template-columns: minmax(0, calc(var(--tetris-fit-h, var(--tetris-max-h)) / 2 + 6px)) var(--tetris-side-w);
+        // The board spans the whole left; the side column and the help stack on the right.
+        grid-template-areas:
+            "board side"
+            "board help";
+        grid-template-rows: auto 1fr;
+        justify-content: center;
+        align-items: start;
+        gap: 8px;
+        padding-bottom: 12px;
+        // Stops the browser scrolling/zooming the page while you swipe.
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    // A 1:2 board whose width is the column's width (minus its 3px dashed
+    // frame). content-box keeps that frame from squashing the canvas inside.
+    .cli-tetris-board {
+        grid-area: board;
+        position: relative;
+        box-sizing: content-box;
+        width: calc(100% - 6px);
+        aspect-ratio: 1 / 2;
+        overflow: hidden;
+    }
+
+    .cli-tetris-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .cli-tetris-side {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .cli-tetris-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 6px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        background: #05070d;
+        color: inherit;
+        font: inherit;
+        text-align: center;
+    }
+
+    .cli-tetris-panel-label {
+        font-family: "Press Start 2P", "JetBrains Mono", monospace;
+        font-size: 7px;
+        letter-spacing: 0.5px;
+        color: var(--cli-muted);
+    }
+
+    .cli-tetris-panel-value {
+        font-family: "Press Start 2P", "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--cli-accent);
+    }
+
+    // NEXT is also the swap button.
+    .cli-tetris-next {
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        border-color: color-mix(in srgb, var(--cli-accent) 55%, transparent);
+        transition: border-color 0.15s ease, transform 0.1s ease;
+
+        &:hover { border-color: var(--cli-accent); }
+        &:active { transform: scale(0.97); }
+        // Swap already used for this piece: it reads as unavailable until the piece locks.
+        &.is-used {
+            border-color: #334155;
+            cursor: default;
+        }
+    }
+
+    .cli-tetris-next-canvas {
+        display: block;
+        width: 100%;
+        max-width: 72px;
+        aspect-ratio: 1 / 1;
+    }
+
+    .cli-tetris-swap-hint {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        line-height: 1.2;
+        color: var(--cli-accent);
+    }
+    .cli-tetris-next.is-used .cli-tetris-swap-hint {
+        color: var(--cli-muted);
+    }
+
+    // ---- HOW TO PLAY: a keyboard version and a touch version -----------------
+    .cli-tetris-help {
+        grid-area: help;
+        align-items: stretch;
+        gap: 6px;
+        text-align: left;
+
+        .cli-tetris-panel-label {
+            text-align: center;
+        }
+    }
+
+    .cli-tetris-help-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        line-height: 1.3;
+        color: var(--cli-muted);
+
+        li {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        kbd {
+            flex: 0 0 auto;
+            min-width: 34px;
+            padding: 0 3px;
+            border: 1px solid #334155;
+            border-radius: 3px;
+            background: #0a0d12;
+            color: var(--cli-accent);
+            font: inherit;
+            font-size: 8px;
+            text-align: center;
+        }
+
+        b {
+            color: var(--cli-accent);
+            font-weight: 600;
+        }
+    }
+
+    // Touch screens: the gesture sits above what it does, to fit the narrow column.
+    .cli-tetris-help-list.cli-tetris-only-touch {
+        display: none;
+        gap: 5px;
+        font-size: 8px;
+
+        li {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+    }
+
+    .cli-tetris-only-touch {
+        display: none;
+    }
+
+    // Phones and small windows: touch wording, compact side column.
+    @media (max-width: 768px) {
+        .cli-tetris-help-list.cli-tetris-only-keys,
+        .cli-tetris-only-keys {
+            display: none;
+        }
+
+        .cli-tetris-help-list.cli-tetris-only-touch {
+            display: flex;
+        }
+
+        .cli-tetris-only-touch {
+            display: inline;
+        }
+
+        .cli-tetris-side {
+            gap: 6px;
+        }
+
+        .cli-tetris-panel {
+            padding: 5px;
+        }
+
+        // LINES / LEVEL become one slim row each: label left, value right.
+        .cli-tetris-stat {
+            flex-direction: row;
+            justify-content: space-between;
+            padding: 5px 7px;
+        }
+    }
+
+    // The board is narrow, so the Game Over buttons stack instead of overflowing.
+    .cli-tetris-modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+
+        .cli-snake-btn {
+            width: 100%;
+            margin-top: 0;
+        }
+    }
+
+    // On a narrow phone the board can be only ~130px wide: shrink the text that sits on it.
+    @media (max-width: 480px) {
+        .cli-tetris-board {
+            .cli-snake-modal {
+                max-width: 94%;
+                padding: 12px 10px;
+            }
+            .cli-snake-overlay-title {
+                font-size: 10px;
+            }
+            .cli-snake-overlay-text,
+            .cli-snake-touch-hint {
+                font-size: 8px;
+            }
+            .cli-snake-countdown {
+                font-size: 32px;
+            }
+        }
+    }
+
+    // Very narrow screens: help goes UNDER the board as two short columns, and the
+    // side panels spread out to match the board's height (NEXT at the top, LEVEL
+    // at the bottom) instead of leaving a gap.
+    @media (max-width: 340px) {
+        .cli-tetris-play {
+            grid-template-areas:
+                "board side"
+                "help help";
+            grid-template-rows: auto auto;
+        }
+
+        .cli-tetris-side {
+            align-self: stretch;
+            justify-content: space-between;
+        }
+
+        .cli-tetris-help-list.cli-tetris-only-touch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 8px;
+
+            li {
+                flex-direction: row;
+                align-items: baseline;
+                gap: 5px;
+            }
+        }
+
+        .cli-tetris-help .cli-tetris-panel-label {
+            white-space: nowrap;
+        }
+    }
+
+    // Not enough room for the how-to-play panel next to a decent-sized board:
+    // hide it (the countdown screen still shows the controls) and give the
+    // board the space.
+    .cli-tetris[data-compact] {
+        .cli-tetris-help {
+            display: none;
+        }
+
+        .cli-tetris-play {
+            grid-template-areas: "board side";
+            grid-template-rows: auto;
         }
     }
 }
